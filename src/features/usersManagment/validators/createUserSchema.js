@@ -40,5 +40,6 @@ export const createUserSchema = z.object({
     role: z
         .string()
         .optional(),
+    queue: z.string().optional(),
     image: userImageSchema,
 });

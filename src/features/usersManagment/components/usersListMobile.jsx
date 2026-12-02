@@ -1,4 +1,4 @@
-import { Hospital, Pencil, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { Hospital, Pencil, ShieldCheck, Stethoscope, Trash2, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const roleLabels = {
@@ -8,6 +8,7 @@ const roleLabels = {
 };
 
 function UsersListMobile({ users, onDeleteUser, isDeleting }) {
+    console.log(users);
     return (
         <ul className="space-y-3 p-3">
             {users.map((user) => {
@@ -66,6 +67,12 @@ function UsersListMobile({ users, onDeleteUser, isDeleting }) {
                                         <Hospital size={13} className="shrink-0 text-white/40" aria-hidden="true" />
                                         <span className="truncate">{user.tenantId?.name || "غير محددة"}</span>
                                     </span>
+                                    {user.role === "employee" && (
+                                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.025] px-2.5 py-1.5 text-xs text-white/60">
+                                            <Stethoscope size={13} className="shrink-0 text-white/40" aria-hidden="true" />
+                                            <span className="truncate">{user.queueId?.name || "غير محدد"}</span>
+                                        </span>
+                                    )}
                                     <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-400/15 bg-lime-400/[0.06] px-2.5 py-1.5 text-xs text-lime-200/80">
                                         <RoleIcon size={13} aria-hidden="true" />
                                         {roleLabels[user.role] || user.role?.replace(/_/g, " ") || "غير محدد"}

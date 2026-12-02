@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Clock3, Pencil, Ticket, Trash2, UserRound } from "lucide-react";
+import { Link } from "react-router-dom";
 import EmptyState from "../../../components/ui/EmptyState";
 import ErrorState from "../../../components/ui/ErrorState";
 import LoadingState from "../../../components/ui/LoadingState";
@@ -37,18 +38,18 @@ function getTicketStatus(status) {
     };
 }
 
-function TicketActions({ ticketNumber }) {
+function TicketActions({ ticketId, ticketNumber }) {
     return (
         <div className="flex items-center gap-2">
-            <button
-                type="button"
+            <Link
+                to={`/dashboard/tickets/${ticketId}/edit`}
                 aria-label={`تعديل الحجز رقم ${ticketNumber}`}
                 title="تعديل الحجز"
                 className="inline-flex h-9 items-center gap-2 rounded-lg border border-lime-400/15 bg-lime-400/[0.04] px-3 text-xs font-semibold text-lime-200/80 transition hover:border-lime-400/35 hover:bg-lime-400/[0.09] hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400"
             >
                 <Pencil size={15} aria-hidden="true" />
                 <span className="hidden md:inline">تعديل</span>
-            </button>
+            </Link>
             <button
                 type="button"
                 aria-label={`حذف الحجز رقم ${ticketNumber}`}
@@ -79,7 +80,7 @@ function TicketsTable() {
         isError,
         refetch,
         error,
-    } = useGetTickets(queueId , cursor, 20);
+    } = useGetTickets( cursor, 20);
 
     if (isLoading) {
         return <LoadingState message="جاري تحميل الحجوزات..." />;
@@ -189,7 +190,7 @@ function TicketsTable() {
                                         </span>
                                     </td>
                                     <td className="border-b border-white/[0.06] px-6 py-4">
-                                        <TicketActions ticketNumber={ticket.ticketNumber} />
+                                        <TicketActions ticketId={ticket._id} ticketNumber={ticket.ticketNumber} />
                                     </td>
                                 </tr>
                             );
@@ -229,7 +230,7 @@ function TicketsTable() {
                                 </span>
                             </div>
                             <div className="mt-3 flex justify-end border-t border-white/[0.06] pt-3">
-                                <TicketActions ticketNumber={ticket.ticketNumber} />
+                                <TicketActions ticketId={ticket._id} ticketNumber={ticket.ticketNumber} />
                             </div>
                         </li>
                     );
