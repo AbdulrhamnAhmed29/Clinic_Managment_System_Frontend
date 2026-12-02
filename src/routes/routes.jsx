@@ -15,6 +15,7 @@ const UsersPage = lazy(() => import("../features/usersManagment/pages/UsersPage.
 const ClinicsPage = lazy(() => import("../features/tenantManagment/pages/TenantsPage.jsx"))
 const AddTenantPage = lazy(() => import("../features/tenantManagment/pages/AddTenantPage.jsx"))
 const EditTenantPage = lazy(() => import("../features/tenantManagment/pages/EditTenantPage.jsx"))
+const TicketsPage = lazy(() => import("../features/ticketsManagment/pages/TicketsPage.jsx"))
 
 
 export const AppRoutes = () => {
@@ -24,63 +25,66 @@ export const AppRoutes = () => {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/unauthorized" element={<RouteStatusPage code={403} />} />
       <Route element={<ProtectedRoute />}>
-      <Route path="/dashboard" element={<MainLayout />}>
-        <Route index element={<DashboardPage />} />
-        <Route element={<ProtectedRoute permission={PERMISSIONS.TICKETS_READ} />}>
-          <Route
-            path="clients"
-            element={
-              <SectionPlaceholder
-                title="العملاء"
-                description="إدارة ملفات العملاء ومعلومات التواصل والمتابعة."
-              />
-            }
-          />
-        </Route>
-        <Route element={<ProtectedRoute permission={PERMISSIONS.CLINICS_READ} />}>
-          <Route path="clinics" element={<ClinicsPage />} />
-        </Route>
-        <Route element={<ProtectedRoute permission={PERMISSIONS.CLINICS_CREATE} />}>
-          <Route path="clinics/add" element={<AddTenantPage />} />
-        </Route>
-        <Route element={<ProtectedRoute permission={PERMISSIONS.CLINICS_UPDATE} />}>
-          <Route path="clinics/:id/edit" element={<EditTenantPage />} />
-        </Route>
-        <Route
-          path="services"
-          element={
-            <SectionPlaceholder
-              title="الخدمات الطبية"
-              description="إدارة الخدمات والتخصصات المتاحة في المركز."
+        <Route path="/dashboard" element={<MainLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route element={<ProtectedRoute permission={PERMISSIONS.TICKETS_READ} />}>
+            <Route
+              path="clients"
+              element={
+                <SectionPlaceholder
+                  title="العملاء"
+                  description="إدارة ملفات العملاء ومعلومات التواصل والمتابعة."
+                />
+              }
             />
-          }
-        />
-        <Route element={<ProtectedRoute permission={PERMISSIONS.REPORTS_READ} />}>
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.CLINICS_READ} />}>
+            <Route path="clinics" element={<ClinicsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.CLINICS_CREATE} />}>
+            <Route path="clinics/add" element={<AddTenantPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.CLINICS_UPDATE} />}>
+            <Route path="clinics/:id/edit" element={<EditTenantPage />} />
+          </Route>
           <Route
-            path="reports"
+            path="services"
             element={
               <SectionPlaceholder
-                title="التقارير"
-                description="عرض ملخصات وتقارير نشاط المركز."
+                title="الخدمات الطبية"
+                description="إدارة الخدمات والتخصصات المتاحة في المركز."
               />
             }
           />
+          <Route element={<ProtectedRoute permission={PERMISSIONS.REPORTS_READ} />}>
+            <Route
+              path="reports"
+              element={
+                <SectionPlaceholder
+                  title="التقارير"
+                  description="عرض ملخصات وتقارير نشاط المركز."
+                />
+              }
+            />
+          </Route>
+          <Route
+            path="settings"
+            element={<SettingsPage />}
+          />
+          <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_CREATE} />}>
+            <Route path="add" element={<AddNewUser />} />
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_CREATE} />}>
+            <Route path="tickets" element={<TicketsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_READ} />}>
+            <Route path="users" element={<UsersPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_UPDATE} />}>
+            <Route path="users/:id/edit" element={<EditUser />} />
+          </Route>
+          <Route path="*" element={<RouteStatusPage code={404} />} />
         </Route>
-        <Route
-          path="settings"
-          element={<SettingsPage />}
-        />
-        <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_CREATE} />}>
-          <Route path="add" element={<AddNewUser />} />
-        </Route>
-        <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_READ} />}>
-          <Route path="users" element={<UsersPage />} />
-        </Route>
-        <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_UPDATE} />}>
-          <Route path="users/:id/edit" element={<EditUser />} />
-        </Route>
-        <Route path="*" element={<RouteStatusPage code={404} />} />
-      </Route>
       </Route>
       <Route path="*" element={<RouteStatusPage code={404} />} />
     </Routes>
