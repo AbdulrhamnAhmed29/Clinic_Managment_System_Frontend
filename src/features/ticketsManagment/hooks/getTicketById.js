@@ -14,5 +14,6 @@ export const useGetTicketById = (id) => {
         isLoading: ticketData.isLoading,
         isError: ticketData.isError,
         error: ticketData.error,
+        refetch: ticketData.refetch,
     };
 };

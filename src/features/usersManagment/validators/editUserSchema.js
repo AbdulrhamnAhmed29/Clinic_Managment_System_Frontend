@@ -6,5 +6,6 @@ export const editUserSchema = z.object({
     email: z.string().trim().email("صيغة البريد الإلكتروني غير صحيحة"),
     clinic: z.string().optional(),
     role: z.string().optional(),
+    queue: z.string().optional(),
     image: userImageSchema,
 });

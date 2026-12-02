@@ -1,4 +1,4 @@
-import { Hospital, Pencil, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { Hospital, Pencil, ShieldCheck, Stethoscope, Trash2, UserRound } from 'lucide-react';
 import { Link } from "react-router-dom";
 
 function UsersListDesktop({ users, onDeleteUser, isDeleting }) {
@@ -24,6 +24,9 @@ function UsersListDesktop({ users, onDeleteUser, isDeleting }) {
                     </th>
                     <th scope="col" className="border-b border-white/10 px-6 py-4">
                         العيادة
+                    </th>
+                    <th scope="col" className="border-b border-white/10 px-6 py-4">
+                        القسم
                     </th>
                     <th scope="col" className="border-b border-white/10 px-6 py-4">
                         الصلاحية
@@ -79,6 +82,22 @@ function UsersListDesktop({ users, onDeleteUser, isDeleting }) {
                                 </div>
                             </td>
                             <td className="border-b border-white/[0.06] px-6 py-4">
+                                {user.role === "employee" ? (
+                                    <div className="inline-flex max-w-[220px] items-center gap-2 text-[13px] text-white/70">
+                                        <Stethoscope
+                                            size={16}
+                                            className="shrink-0 text-white/40"
+                                            aria-hidden="true"
+                                        />
+                                        <span className="truncate">
+                                            {user.queueId?.name || "غير محدد"}
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <span className="text-[13px] text-white/45">—</span>
+                                )}
+                            </td>
+                            <td className="border-b border-white/[0.06] px-6 py-4">
                                 <span
                                     className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${isPrivileged
                                         ? "border-lime-400/20 bg-lime-400/[0.08] text-lime-300"
@@ -98,10 +117,9 @@ function UsersListDesktop({ users, onDeleteUser, isDeleting }) {
                                         to={`/dashboard/users/${user._id}/edit`}
                                         aria-label={`تعديل ${user.name}`}
                                         title="تعديل المستخدم"
-                                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-lime-400/15 bg-lime-400/[0.04] px-3 text-xs font-semibold text-lime-200/80 transition hover:border-lime-400/35 hover:bg-lime-400/[0.09] hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400"
+                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-lime-400/15 bg-lime-400/[0.04] text-lime-200/80 transition hover:border-lime-400/35 hover:bg-lime-400/[0.09] hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400"
                                     >
                                         <Pencil size={16} aria-hidden="true" />
-                                        تعديل
                                     </Link>
                                     <button
                                         type="button"
@@ -109,10 +127,9 @@ function UsersListDesktop({ users, onDeleteUser, isDeleting }) {
                                         disabled={isDeleting}
                                         aria-label={`حذف ${user.name}`}
                                         title="حذف المستخدم"
-                                        className="inline-flex h-9 items-center gap-2 rounded-lg border border-red-400/15 bg-red-400/[0.035] px-3 text-xs font-semibold text-red-200/75 transition hover:border-red-400/35 hover:bg-red-400/[0.08] hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-400/15 bg-red-400/[0.035] text-red-200/75 transition hover:border-red-400/35 hover:bg-red-400/[0.08] hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <Trash2 size={16} aria-hidden="true" />
-                                        حذف
                                     </button>
                                 </div>
                             </td>

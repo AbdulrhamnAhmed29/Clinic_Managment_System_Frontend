@@ -17,6 +17,7 @@ import { editUserSchema } from "../validators/editUserSchema.js";
 import ClinicsDropDownList from "./ClinicsDropDownList.jsx";
 import { IconInput } from "./IconInput.jsx";
 import UserImageUpload from "./UserImageUpload.jsx";
+import SpecialtesSelectComponent from "./SpecialtesSelectComponent.jsx";
 
 function UserForm({ mode = "create" }) {
     const isEdit = mode === "edit";
@@ -36,6 +37,7 @@ function UserForm({ mode = "create" }) {
             clinic: "",
             role: "",
             image: undefined,
+            queue: "",
         },
         mode: "onBlur",
         resolver: zodResolver(isEdit ? editUserSchema : createUserSchema),
@@ -53,12 +55,14 @@ function UserForm({ mode = "create" }) {
             clinic: user.tenantId?._id || user.tenantId || "",
             role: user.role || "",
             image: undefined,
+            queue: user.queueId?._id || user.queueId || "",
         });
     }, [isEdit, user, reset]);
 
     const handleBack = () => navigate("/dashboard/users");
 
     const onSubmit = async (data) => {
+        console.log("Form Data:", data); // Debugging line to check form data
         try {
             let imageUrl;
             if (data.image?.[0]) {
@@ -77,6 +81,7 @@ function UserForm({ mode = "create" }) {
                         email: data.email,
                         role: data.role,
                         ...(data.clinic ? { tenantId: data.clinic } : {}),
+                        queueId: data.queue || null,
                         ...(imageUrl ? { image: imageUrl } : {}),
                     },
                 });
@@ -92,6 +97,7 @@ function UserForm({ mode = "create" }) {
                 role: data.role,
                 tenantId: data.clinic,
                 image: imageUrl || null,
+                queueId: data.queue || null,
             });
         } catch (submitError) {
             toast.error(submitError?.message || "تعذر حفظ بيانات المستخدم");
@@ -202,6 +208,10 @@ function UserForm({ mode = "create" }) {
                                     {errors.password && <p id="password-error" role="alert" className="text-xs text-red-400">{errors.password.message}</p>}
                                 </div>
                             )}
+
+                            <Can role={currentUser?.user?.role} permission="queues.read"> 
+                                <SpecialtesSelectComponent/>
+                            </Can>
 
                             <Can role={currentUser?.user?.role} permission="clinics.read">
                                 <ClinicsDropDownList />

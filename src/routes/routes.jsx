@@ -16,6 +16,8 @@ const ClinicsPage = lazy(() => import("../features/tenantManagment/pages/Tenants
 const AddTenantPage = lazy(() => import("../features/tenantManagment/pages/AddTenantPage.jsx"))
 const EditTenantPage = lazy(() => import("../features/tenantManagment/pages/EditTenantPage.jsx"))
 const TicketsPage = lazy(() => import("../features/ticketsManagment/pages/TicketsPage.jsx"))
+const AddTickets = lazy(() => import("../features/ticketsManagment/pages/AddTickets.jsx"))
+const UpdateTickets = lazy(() => import("../features/ticketsManagment/pages/UpdateTickets.jsx"))
 
 
 export const AppRoutes = () => {
@@ -74,8 +76,14 @@ export const AppRoutes = () => {
           <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_CREATE} />}>
             <Route path="add" element={<AddNewUser />} />
           </Route>
-          <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_CREATE} />}>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.TICKETS_READ} />}>
             <Route path="tickets" element={<TicketsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.TICKETS_CREATE} />}>
+            <Route path="tickets/add" element={<AddTickets />} />
+          </Route>
+          <Route element={<ProtectedRoute permission={PERMISSIONS.TICKETS_UPDATE} />}>
+            <Route path="tickets/:id/edit" element={<UpdateTickets />} />
           </Route>
           <Route element={<ProtectedRoute permission={PERMISSIONS.USERS_READ} />}>
             <Route path="users" element={<UsersPage />} />
