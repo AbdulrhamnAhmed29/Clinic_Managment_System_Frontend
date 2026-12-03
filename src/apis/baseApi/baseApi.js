@@ -21,7 +21,7 @@ export class BaseApi {
         return res.data
     }
     async update(id, data) {
-        const res = await api.patch(`${this.endpoint}/${id}`, data);
+        const res = await api.put(`${this.endpoint}/${id}`, data);
         return res.data
     }
     async delete(id) {

@@ -39,6 +39,5 @@ export const ROLE_PERMISSIONS = Object.freeze({
     ]),
     [ROLES.EMPLOYEE]: Object.freeze([
         PERMISSIONS.TICKETS_READ,
-        PERMISSIONS.TICKETS_CREATE,
     ]),
 });

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, CalendarDays, Phone, Ticket, UserRound } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,16 +8,17 @@ import ErrorState from "../../../components/ui/ErrorState";
 import LoadingState from "../../../components/ui/LoadingState";
 import { IconInput } from "../../usersManagment/components/IconInput.jsx";
 import { IconSelect } from "../../usersManagment/components/IconSelect.jsx";
+import SpecialtesDropDownList from "../../usersManagment/components/SpecialtesDropDownList.jsx";
 import { useAddTicket } from "../hooks/addTickets";
 import { useGetTicketById } from "../hooks/getTicketById";
 import { useUpdateTicket } from "../hooks/updateTickets";
 import { ticketsSchema } from "../validators/ticketsSchema";
-import { getTodayDateString } from "./getTodayDateString.jsx";
 
 
 
 function TicketsForm({ mode = "create" }) {
     const isEdit = mode === "edit";
+    console.log("TicketsForm mode:", mode, "isEdit:", isEdit); // Debugging line
     const { id } = useParams();
     const navigate = useNavigate();
     const {
@@ -31,21 +32,22 @@ function TicketsForm({ mode = "create" }) {
     const { updateTicketAsync, isUpdating } = useUpdateTicket();
     const ticket = ticketResponse ? ticketResponse.ticket : null;
 
+    const methods = useForm({
+        defaultValues: {
+            customerName: "",
+            customerPhone: "",
+            status: "waiting",
+            scheduledAt: "",
+        },
+        resolver: zodResolver(ticketsSchema),
+        mode: "onBlur",
+    });
     const {
         register,
         handleSubmit,
         reset,
         formState: { errors, isSubmitting },
-    } = useForm({
-        defaultValues: {
-            customerName: "",
-            customerPhone: "",
-            status: "waiting",
-            dateString: getTodayDateString(),
-        },
-        resolver: zodResolver(ticketsSchema),
-        mode: "onBlur",
-    });
+    } = methods;
     const isSaving = isSubmitting || isAdding || isUpdating;
 
     useEffect(() => {
@@ -56,18 +58,23 @@ function TicketsForm({ mode = "create" }) {
             customerName: ticket.customerName || "",
             customerPhone: ticket.customerPhone || "",
             status: ticket.status || "waiting",
-            dateString: String(ticket.dateString || "").slice(0, 10),
+            scheduledAt: ticket.scheduledAt ,
+            queue: ticket.queueId?._id || ticket.queueId || "",
         });
     }, [isEdit, ticket, reset]);
 
     const handleBack = () => navigate("/dashboard/tickets");
 
     const onSubmit = async (data) => {
+        console.log("Form data submitted:", data); // Debugging line
         try {
+            const { queue, ...ticketData } = data;
+            const payload = { ...ticketData, queueId: queue };
+
             if (isEdit) {
-                await updateTicketAsync({ id, data });
+                await updateTicketAsync({ id, data: payload });
             } else {
-                await addTicketAsync(data);
+                await addTicketAsync(payload);
             }
             handleBack();
         } catch (submitError) {
@@ -116,107 +123,111 @@ function TicketsForm({ mode = "create" }) {
                     </p>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)} dir="rtl" noValidate className="text-right">
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="customer-name" className="text-sm font-semibold text-white/85">
-                                اسم العميل
-                            </label>
-                            <IconInput
-                                icon={UserRound}
-                                id="customer-name"
-                                type="text"
-                                autoComplete="name"
-                                placeholder="مثال: أحمد محمد"
-                                aria-invalid={Boolean(errors.customerName)}
-                                aria-describedby={errors.customerName ? "customer-name-error" : undefined}
-                                invalid={Boolean(errors.customerName)}
-                                {...register("customerName")}
-                            />
-                            {errors.customerName && <p id="customer-name-error" role="alert" className="text-xs text-red-400">{errors.customerName.message}</p>}
-                        </div>
-
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="customer-phone" className="text-sm font-semibold text-white/85">
-                                رقم هاتف العميل
-                            </label>
-                            <IconInput
-                                icon={Phone}
-                                id="customer-phone"
-                                type="tel"
-                                dir="ltr"
-                                autoComplete="tel"
-                                placeholder="01012345678"
-                                className="text-left"
-                                aria-invalid={Boolean(errors.customerPhone)}
-                                aria-describedby={errors.customerPhone ? "customer-phone-error" : undefined}
-                                invalid={Boolean(errors.customerPhone)}
-                                {...register("customerPhone")}
-                            />
-                            {errors.customerPhone && <p id="customer-phone-error" role="alert" className="text-xs text-red-400">{errors.customerPhone.message}</p>}
-                        </div>
-
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="ticket-date" className="text-sm font-semibold text-white/85">
-                                تاريخ الحجز
-                            </label>
-                            <IconInput
-                                icon={CalendarDays}
-                                id="ticket-date"
-                                type="date"
-                                aria-invalid={Boolean(errors.dateString)}
-                                aria-describedby={errors.dateString ? "ticket-date-error" : undefined}
-                                invalid={Boolean(errors.dateString)}
-                                {...register("dateString")}
-                            />
-                            {errors.dateString && <p id="ticket-date-error" role="alert" className="text-xs text-red-400">{errors.dateString.message}</p>}
-                        </div>
-
-                        {isEdit && (
-                            <div className="flex flex-col gap-1.5 sm:col-span-1">
-                                <label htmlFor="ticket-status" className="text-sm font-semibold text-white/85">
-                                    الحالة
+                <FormProvider {...methods}>
+                    <form onSubmit={handleSubmit(onSubmit)} dir="rtl" noValidate className="text-right">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div className="flex flex-col gap-1.5">
+                                <label htmlFor="customer-name" className="text-sm font-semibold text-white/85">
+                                    اسم العميل
                                 </label>
-                                <IconSelect
-                                    icon={Ticket}
-                                    id="ticket-status"
-                                    aria-invalid={Boolean(errors.status)}
-                                    aria-describedby={errors.status ? "ticket-status-error" : undefined}
-                                    invalid={Boolean(errors.status)}
-                                    {...register("status")}
-                                >
-                                    <option value="waiting" className="bg-[#101310] text-white">قيد الانتظار</option>
-                                    <option value="serving" className="bg-[#101310] text-white">جاري الخدمة</option>
-                                    <option value="in_progress" className="bg-[#101310] text-white">جاري الخدمة</option>
-                                    <option value="completed" className="bg-[#101310] text-white">مكتمل</option>
-                                    <option value="cancelled" className="bg-[#101310] text-white">ملغي</option>
-                                </IconSelect>
-                                {errors.status && <p id="ticket-status-error" role="alert" className="text-xs text-red-400">{errors.status.message}</p>}
+                                <IconInput
+                                    icon={UserRound}
+                                    id="customer-name"
+                                    type="text"
+                                    autoComplete="name"
+                                    placeholder="مثال: أحمد محمد"
+                                    aria-invalid={Boolean(errors.customerName)}
+                                    aria-describedby={errors.customerName ? "customer-name-error" : undefined}
+                                    invalid={Boolean(errors.customerName)}
+                                    {...register("customerName")}
+                                />
+                                {errors.customerName && <p id="customer-name-error" role="alert" className="text-xs text-red-400">{errors.customerName.message}</p>}
                             </div>
-                        )}
-                    </div>
 
-                    <div className="mt-7 flex flex-col-reverse gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:justify-end">
-                        <button
-                            type="button"
-                            onClick={handleBack}
-                            className="min-h-11 rounded-xl border border-white/10 px-5 text-sm font-semibold text-white/70 transition hover:border-white/20 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400"
-                        >
-                            إلغاء
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={isSaving}
-                            className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-6 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_color-mix(in_srgb,var(--brand-primary)_16%,transparent)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            {isSaving
-                                ? "جاري الحفظ..."
-                                : isEdit
-                                    ? "حفظ التعديلات"
-                                    : "إضافة الحجز"}
-                        </button>
-                    </div>
-                </form>
+                            <div className="flex flex-col gap-1.5">
+                                <label htmlFor="customer-phone" className="text-sm font-semibold text-white/85">
+                                    رقم هاتف العميل
+                                </label>
+                                <IconInput
+                                    icon={Phone}
+                                    id="customer-phone"
+                                    type="tel"
+                                    dir="ltr"
+                                    autoComplete="tel"
+                                    placeholder="01012345678"
+                                    className="text-left"
+                                    aria-invalid={Boolean(errors.customerPhone)}
+                                    aria-describedby={errors.customerPhone ? "customer-phone-error" : undefined}
+                                    invalid={Boolean(errors.customerPhone)}
+                                    {...register("customerPhone")}
+                                />
+                                {errors.customerPhone && <p id="customer-phone-error" role="alert" className="text-xs text-red-400">{errors.customerPhone.message}</p>}
+                            </div>
+
+                            <div className="flex flex-col gap-1.5">
+                                <label htmlFor="ticket-date" className="text-sm font-semibold text-white/85">
+                                    تاريخ الحجز
+                                </label>
+                                <IconInput
+                                    icon={CalendarDays}
+                                    id="ticket-date"
+                                    type="date"
+                                    aria-invalid={Boolean(errors.scheduledAt)}
+                                    aria-describedby={errors.scheduledAt ? "ticket-date-error" : undefined}
+                                    invalid={Boolean(errors.scheduledAt)}
+                                    {...register("scheduledAt")}
+                                />
+                                {errors.scheduledAt && <p id="ticket-date-error" role="alert" className="text-xs text-red-400">{errors.scheduledAt.message}</p>}
+                            </div>
+
+                            <SpecialtesDropDownList />
+
+                            {isEdit && (
+                                <div className="flex flex-col gap-1.5 sm:col-span-1">
+                                    <label htmlFor="ticket-status" className="text-sm font-semibold text-white/85">
+                                        الحالة
+                                    </label>
+                                    <IconSelect
+                                        icon={Ticket}
+                                        id="ticket-status"
+                                        aria-invalid={Boolean(errors.status)}
+                                        aria-describedby={errors.status ? "ticket-status-error" : undefined}
+                                        invalid={Boolean(errors.status)}
+                                        {...register("status")}
+                                    >
+                                        <option value="waiting" className="bg-[#101310] text-white">قيد الانتظار</option>
+                                        <option value="serving" className="bg-[#101310] text-white">جاري الخدمة</option>
+                                        <option value="completed" className="bg-[#101310] text-white">مكتمل</option>
+                                        <option value="cancelled" className="bg-[#101310] text-white">ملغي</option>
+                                        <option value="skipped" className="bg-[#101310] text-white">لم يحضر</option>
+                                    </IconSelect>
+                                    {errors.status && <p id="ticket-status-error" role="alert" className="text-xs text-red-400">{errors.status.message}</p>}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mt-7 flex flex-col-reverse gap-3 border-t border-white/8 pt-5 sm:flex-row sm:justify-end">
+                            <button
+                                type="button"
+                                onClick={handleBack}
+                                className="min-h-11 rounded-xl border border-white/10 px-5 text-sm font-semibold text-white/70 transition hover:border-white/20 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400"
+                            >
+                                إلغاء
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isSaving}
+                                className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-6 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_color-mix(in_srgb,var(--brand-primary)_16%,transparent)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {isSaving
+                                    ? "جاري الحفظ..."
+                                    : isEdit
+                                        ? "حفظ التعديلات"
+                                        : "إضافة الحجز"}
+                            </button>
+                        </div>
+                    </form>
+                </FormProvider>
             </section>
         </div>
     );

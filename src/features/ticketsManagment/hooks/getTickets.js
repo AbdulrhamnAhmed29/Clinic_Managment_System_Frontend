@@ -2,12 +2,20 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { TICKETS_KEYS } from "../../../Constants/constants";
 import { ticketsServices } from "../ticketsServices/ticketsServices";
 
-export const useGetTickets = ( cursor = null, limit) => {
+export const useGetTickets = (cursor = null, limit, queueId = "", dateString = "", customerName = "", customerPhone = "") => {
     const ticketsData = useQuery({
-        queryKey: [TICKETS_KEYS.TICKETS, "list", cursor, limit],
-        queryFn: () => ticketsServices.getAll(
-            cursor == null ? { params: {  limit } } : { params: {  cursor, limit } }
-        ),
+        queryKey: [TICKETS_KEYS.TICKETS, "list", cursor, limit, queueId, dateString, customerName, customerPhone],
+        queryFn: () => {
+            const params = { limit };
+
+            if (cursor != null) params.cursor = cursor;
+            if (queueId) params.queueId = queueId;
+            if (dateString) params.dateString = dateString;
+            if (customerName) params.customerName = customerName;
+            if (customerPhone) params.customerPhone = customerPhone;
+
+            return ticketsServices.getAll({ params });
+        },
         placeholderData: keepPreviousData,
     });
 
