@@ -17,7 +17,7 @@ import { editUserSchema } from "../validators/editUserSchema.js";
 import ClinicsDropDownList from "./ClinicsDropDownList.jsx";
 import { IconInput } from "./IconInput.jsx";
 import UserImageUpload from "./UserImageUpload.jsx";
-import SpecialtesSelectComponent from "./SpecialtesSelectComponent.jsx";
+import SpecialtesSelectComponent from "./SpecialtesDropDownList.jsx";
 
 function UserForm({ mode = "create" }) {
     const isEdit = mode === "edit";

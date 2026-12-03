@@ -10,7 +10,7 @@ function UsersPage() {
             <header className="flex  gap-3 flex-row justify-between items-center">
                 <Pagesheaders
                     title={"إدارة"}
-                    title2={"المستخدمين"}
+                    title2={"الموظفين"}
                     des={"إدارة حسابات أعضاء الفريق وصلاحياتهم."}
                     icon={UsersRound}
                 />

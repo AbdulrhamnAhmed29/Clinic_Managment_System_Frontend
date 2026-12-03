@@ -82,6 +82,7 @@ export const AppRoutes = () => {
           <Route element={<ProtectedRoute permission={PERMISSIONS.TICKETS_CREATE} />}>
             <Route path="tickets/add" element={<AddTickets />} />
           </Route>
+          
           <Route element={<ProtectedRoute permission={PERMISSIONS.TICKETS_UPDATE} />}>
             <Route path="tickets/:id/edit" element={<UpdateTickets />} />
           </Route>

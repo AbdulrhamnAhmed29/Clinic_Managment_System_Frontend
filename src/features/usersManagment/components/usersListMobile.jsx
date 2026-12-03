@@ -8,7 +8,6 @@ const roleLabels = {
 };
 
 function UsersListMobile({ users, onDeleteUser, isDeleting }) {
-    console.log(users);
     return (
         <ul className="space-y-3 p-3">
             {users.map((user) => {

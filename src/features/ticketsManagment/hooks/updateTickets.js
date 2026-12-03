@@ -9,7 +9,7 @@ export const useUpdateTicket = () => {
         mutationFn: ({ id, data }) => ticketsServices.update(id, data),
         onSuccess: async (updatedTicket, variables) => {
             await queryClient.invalidateQueries({
-                queryKey: [TICKETS_KEYS.TICKETS],
+                queryKey: [TICKETS_KEYS.TICKETS, variables.id],
             });
             queryClient.setQueryData(
                 [TICKETS_KEYS.TICKETS, "detail", variables.id],
